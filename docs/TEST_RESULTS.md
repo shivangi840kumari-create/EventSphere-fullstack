@@ -91,3 +91,9 @@ The backend reported that multi-document transactions were unavailable and used 
 | Automated browser E2E     | Not independently verified |
 
 **Note:** These results are based on the developer's local Windows terminal outputs shared during project verification on 13 December 2026. They are separate from checks performed in another workspace where dependencies were unavailable.
+
+## 7. Verification Limitations
+
+- Automated browser-based end-to-end testing has not been independently verified.
+- Transaction behavior was tested in MongoDB standalone mode using the application's fallback strategy.
+- The reported test results reflect local execution and should not be interpreted as independent CI verification.
