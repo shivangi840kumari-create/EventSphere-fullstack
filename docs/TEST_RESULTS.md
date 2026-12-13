@@ -1,16 +1,93 @@
-# Verification results for this workspace
+# EventSphere – Test Results
 
-Date: 2026-12-13
+**Verification date:** 13 December 2026
 
-| Check | Command / evidence | Result |
-|---|---|---|
-| Frontend dependency installation | `npm install --no-audit --no-fund` in `eventsphere-frontend` | Timed out after 120 seconds; no `node_modules` created |
-| Backend dependency installation | `npm ci --ignore-scripts --offline --no-audit --no-fund` in `backend` | Failed: npm cache missing package `yn@3.1.1` (`ENOTCACHED`) |
-| Frontend TypeScript build | `tsc --noEmit` in `eventsphere-frontend` | Not completed; missing installed React/Axios/Vite/Vitest modules caused compiler errors |
-| Backend test suite | `npm test` | Not run; dependencies unavailable and no MongoDB daemon installed |
-| Frontend test suite | `npm test` | Not run; dependencies unavailable |
-| MongoDB availability | `command -v mongod` | No executable found |
-| Browser E2E | Not available | Not run; both apps could not be started |
-| Relative local TypeScript imports | Static path scan across frontend/backend source and tests | No unresolved relative imports found |
+## 1. Backend Automated Tests
 
-The supplied backend archive's `docs/COMPLIANCE.md` documents a historical 145-test pass on MongoDB 8.3.7. That report predates the admin additions in this integrated archive and is not a result of the checks above. The new admin tests and new frontend tests require execution after dependencies and MongoDB are available.
+**Command:** `npm test`  
+**Directory:** `backend/`
+
+Result: **149 tests passed across 8 test files.**
+
+| Test suite     | Tests passed |
+| -------------- | -----------: |
+| Events         |           52 |
+| Booking        |           26 |
+| Authentication |           26 |
+| Concurrency    |            6 |
+| Cancellation   |            8 |
+| Units          |           25 |
+| Admin          |            4 |
+| Transactions   |            2 |
+| **Total**      |      **149** |
+
+### Concurrency verification
+
+The concurrency test checked 30 simultaneous requests for one ticket when only 5 seats were available.
+
+- Successful bookings: 5
+- Rejected bookings: 25
+- Remaining available seats: 0
+
+## 2. Frontend Automated Tests
+
+**Command:** `npm test`  
+**Directory:** `eventsphere-frontend/`
+
+Result: **16 tests passed across 4 test files.**
+
+| Test suite           | Tests passed |
+| -------------------- | -----------: |
+| ProtectedRoute       |            4 |
+| Authentication pages |            2 |
+| Event service        |            1 |
+| Business rules       |            9 |
+| **Total**            |       **16** |
+
+## 3. Build Verification
+
+### Backend
+
+**Command:** `npm run build`
+
+Result: Successful TypeScript compilation using `tsc -p tsconfig.build.json`.
+
+### Frontend
+
+**Command:** `npm run build`
+
+Result: Successful TypeScript compilation and Vite production build. The build transformed 1667 modules.
+
+## 4. Manual Functional Verification
+
+The following application workflows were manually checked by the developer:
+
+- User registration and login.
+- Event browsing and searching.
+- Event booking.
+- My Bookings page.
+- Booking cancellation.
+- Seat availability restoration.
+- Admin dashboard and event management.
+
+These are manual checks, not automated browser end-to-end test results.
+
+## 5. Database Notes
+
+The application was tested with MongoDB in standalone mode.
+
+The backend reported that multi-document transactions were unavailable and used its atomic-update and compensation fallback. Replica-set or MongoDB Atlas configuration is required for transaction support.
+
+## 6. Overall Results
+
+| Category                  | Result                     |
+| ------------------------- | -------------------------- |
+| Backend automated tests   | 149 passed                 |
+| Frontend automated tests  | 16 passed                  |
+| Total automated tests     | **165 passed**             |
+| Backend production build  | Successful                 |
+| Frontend production build | Successful                 |
+| Manual functional checks  | Reported successful        |
+| Automated browser E2E     | Not independently verified |
+
+**Note:** These results are based on the developer's local Windows terminal outputs shared during project verification on 13 December 2026. They are separate from checks performed in another workspace where dependencies were unavailable.
